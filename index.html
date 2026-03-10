@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Сравнение чисел — тренажёр</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink: #ffb7d5;
+  --mint: #9ff5e4;
+  --orange: #ffd599;
+  --text: #92415a;
+  --bg: #fff3fb;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Nunito", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-circle {
+  position: fixed;
+  border-radius: 50%;
+  opacity: 0.85;
+  filter: blur(8px);
+  z-index: -1;
+  animation: float 14s infinite ease-in-out;
+}
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-40px); }
+  100% { transform: translateY(0); }
+}
+.c1 { width:260px;height:260px;top:-60px;left:-40px;background:var(--mint); }
+.c2 { width:330px;height:330px;bottom:-90px;right:-80px;background:var(--pink);animation-delay:3s; }
+.c3 { width:200px;height:200px;top:45%;left:10%;background:var(--orange);animation-delay:6s; }
+.c4 { width:260px;height:260px;top:20%;right:-40px;background:var(--mint);animation-delay:1s; }
+.c5 { width:240px;height:240px;bottom:15%;left:-60px;background:var(--pink);animation-delay:5s; }
+.c6 { width:170px;height:170px;bottom:25%;right:20%;background:var(--orange);animation-delay:7s; }
+
+#app {
+  width: 100%;
+  max-width: 720px;
+  padding: 20px;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  animation: fade .35s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button {
+  font-family: inherit;
+}
+
+#subscribeBtn {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  background: var(--pink);
+  color: var(--text);
+  padding: 14px 18px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+  transition: .25s;
+  z-index: 10;
+}
+#subscribeBtn:hover {
+  transform: scale(1.05);
+}
+
+.start-card,
+.result-card {
+  background: rgba(255,255,255,0.84);
+  backdrop-filter: blur(4px);
+  border-radius: 28px;
+  padding: 30px 24px;
+  width: 100%;
+  box-shadow: var(--shadow);
+}
+
+.start-card h1 {
+  font-size: 2.1rem;
+  margin: 0 0 10px;
+}
+
+.start-card p {
+  margin: 6px 0;
+  font-size: 1.05rem;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+  width: 100%;
+}
+
+.mode-card {
+  background: white;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  padding: 18px 16px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+  transition: .22s;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pink);
+}
+
+.mode-card.selected {
+  border-color: var(--mint);
+  background: #f6fffc;
+  box-shadow: 0 0 0 4px rgba(159,245,228,.35);
+}
+
+.mode-desc {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+#startBtn,
+#restartBtn,
+#restartBtn2,
+#backToMenuBtn,
+#backToMenuBtn2 {
+  background: var(--mint);
+  border-radius: 20px;
+  padding: 16px 26px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+  transition: .25s;
+  color: var(--text);
+}
+
+#startBtn:hover,
+#restartBtn:hover,
+#restartBtn2:hover,
+#backToMenuBtn:hover,
+#backToMenuBtn2:hover {
+  transform: translateY(-3px);
+  background: var(--pink);
+}
+
+#startBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#topPanel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+#lives {
+  font-size: 2rem;
+}
+
+#progressRow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: -5px;
+  flex-wrap: wrap;
+}
+
+.progress-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background 0.3s, transform 0.3s;
+}
+.progress-dot.active {
+  background: var(--mint);
+  transform: scale(1.15);
+}
+.progress-dot.error {
+  background: #ff4a4a !important;
+  transform: scale(1.2);
+}
+
+#timerCircle {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+}
+#timerCircle svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+#timerCircle circle {
+  stroke: var(--mint);
+  stroke-width: 6;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke .2s;
+}
+#timerInside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.pulse {
+  animation: pulse 0.7s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+#problemCard {
+  background: white;
+  padding: 28px 22px 24px;
+  border-radius: 24px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  transition: .3s;
+}
+#problemCard.error {
+  background: #ffe1e1 !important;
+  border: 4px solid #ff2b2b !important;
+  box-shadow: 0 0 26px rgba(255,0,0,0.45) !important;
+  animation: shake .45s;
+}
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+#taskType {
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: .85;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+#problem {
+  font-size: 2.3rem;
+  font-weight: 800;
+  margin-bottom: 24px;
+  line-height: 1.3;
+  word-break: break-word;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.math-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.pretty-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+  min-width: 52px;
+}
+
+.pretty-fraction .top,
+.pretty-fraction .bottom {
+  display: block;
+  padding: 0 8px;
+  font-size: 0.9em;
+}
+
+.pretty-fraction .bar {
+  width: 100%;
+  min-width: 44px;
+  border-top: 4px solid currentColor;
+  margin: 6px 0 5px;
+}
+
+#problem .pretty-fraction {
+  transform: translateY(4px);
+}
+
+#problem .pretty-fraction .top,
+#problem .pretty-fraction .bottom {
+  font-size: 0.82em;
+}
+
+#compareButtons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.signBtn {
+  width: 88px;
+  height: 72px;
+  border: none;
+  border-radius: 20px;
+  background: var(--pink);
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .22s;
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.signBtn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: var(--mint);
+}
+.signBtn:active {
+  transform: scale(0.98);
+}
+.signBtn.selected {
+  outline: 4px solid rgba(159,245,228,0.95);
+  background: var(--mint);
+}
+
+#message {
+  min-height: 30px;
+  margin-top: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+#message.error {
+  color: #ff0000 !important;
+  text-shadow: 0 0 6px rgba(255,0,0,0.3);
+}
+
+.big-title {
+  font-size: 2.35rem;
+  margin-top: 10px;
+  font-weight: 800;
+}
+
+#resultStats,
+#resultStatsLose {
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+#footer {
+  margin-top: 18px;
+  font-size: 1rem;
+  opacity: .82;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.result-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.mistakes-box {
+  margin-top: 20px;
+  text-align: left;
+  background: rgba(255,255,255,0.85);
+  border-radius: 22px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+.mistakes-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.mistakes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mistake-item {
+  background: #fff;
+  border-radius: 16px;
+  padding: 12px 14px;
+  border: 2px solid rgba(255,183,213,0.5);
+}
+
+.mistake-top {
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.mistake-meta {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+#fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+@keyframes boom {
+  0% { opacity: 1; transform: scale(0); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+@media (max-width: 700px) {
+  #app {
+    padding: 14px;
+  }
+
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .start-card,
+  .result-card,
+  #problemCard {
+    padding: 22px 16px;
+    border-radius: 22px;
+  }
+
+  .start-card h1 {
+    font-size: 1.7rem;
+    line-height: 1.2;
+  }
+
+  .start-card p {
+    font-size: .98rem;
+  }
+
+  .mode-card {
+    padding: 16px 14px;
+  }
+
+  .mode-desc {
+    font-size: 1rem;
+  }
+
+  #topPanel {
+    justify-content: center;
+  }
+
+  #taskType {
+    font-size: .9rem;
+  }
+
+  #problem {
+    font-size: 1.75rem;
+    min-height: 76px;
+    margin-bottom: 18px;
+  }
+
+  .math-inline {
+    gap: 14px;
+  }
+
+  .pretty-fraction {
+    min-width: 40px;
+  }
+
+  .pretty-fraction .bar {
+    min-width: 34px;
+    border-top-width: 3px;
+    margin: 4px 0;
+  }
+
+  #compareButtons {
+    gap: 10px;
+  }
+
+  .signBtn {
+    width: 74px;
+    height: 62px;
+    font-size: 1.65rem;
+    border-radius: 18px;
+  }
+
+  #startBtn,
+  #restartBtn,
+  #restartBtn2,
+  #backToMenuBtn,
+  #backToMenuBtn2 {
+    width: 100%;
+    max-width: 320px;
+    font-size: 1rem;
+    padding: 14px 18px;
+  }
+
+  .result-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #subscribeBtn {
+    right: 12px;
+    top: 12px;
+    padding: 10px 12px;
+    font-size: .86rem;
+  }
+
+  #footer {
+    font-size: .92rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #problem {
+    font-size: 1.55rem;
+  }
+
+  #lives {
+    font-size: 1.7rem;
+  }
+
+  #timerCircle {
+    width: 78px;
+    height: 78px;
+  }
+
+  #timerInside {
+    font-size: 1rem;
+  }
+
+  .progress-dot {
+    width: 14px;
+    height: 14px;
+  }
+
+  .signBtn {
+    width: 68px;
+    height: 58px;
+    font-size: 1.5rem;
+  }
+
+  .math-inline {
+    gap: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-circle c1"></div>
+<div class="bg-circle c2"></div>
+<div class="bg-circle c3"></div>
+<div class="bg-circle c4"></div>
+<div class="bg-circle c5"></div>
+<div class="bg-circle c6"></div>
+
+<div id="subscribeBtn" onclick="window.open('https://t.me/lera_easy_math','_blank')">💖 Подписаться</div>
+
+<div id="app">
+
+  <div id="screenStart" class="screen active">
+    <div class="start-card">
+      <h1>✨ Тренажёр на сравнение</h1>
+      <p>Выбери, что именно хочешь тренировать.</p>
+
+      <div class="mode-grid">
+        <div class="mode-card" data-mode="natural">
+          <div class="mode-desc">Сравнение натуральных чисел</div>
+        </div>
+
+        <div class="mode-card" data-mode="decimal">
+          <div class="mode-desc">Сравнение десятичных дробей</div>
+        </div>
+
+        <div class="mode-card" data-mode="fraction">
+          <div class="mode-desc">Сравнение обыкновенных дробей</div>
+        </div>
+
+        <div class="mode-card" data-mode="negative">
+          <div class="mode-desc">Сравнение отрицательных чисел</div>
+        </div>
+
+        <div class="mode-card" data-mode="mixed" style="grid-column: 1 / -1;">
+          <div class="mode-desc">Смешанные сравнения</div>
+        </div>
+      </div>
+
+      <br>
+      <button id="startBtn" disabled>Начать</button>
+
+      <div id="footer">Сделано с любовью by @lera_easy_math</div>
+    </div>
+  </div>
+
+  <div id="screenGame" class="screen">
+    <div id="topPanel">
+      <div id="lives">❤️❤️❤️</div>
+
+      <div id="timerCircle">
+        <svg viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="38"></circle>
+        </svg>
+        <div id="timerInside">
+          ⏰<br><span id="timerText">25</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="progressRow"></div>
+
+    <div id="problemCard">
+      <div id="taskType"></div>
+      <div id="problem"></div>
+
+      <div id="compareButtons">
+        <button class="signBtn" data-sign="<">&lt;</button>
+        <button class="signBtn" data-sign="=">=</button>
+        <button class="signBtn" data-sign=">">&gt;</button>
+      </div>
+
+      <div id="message"></div>
+    </div>
+  </div>
+
+  <div id="screenWin" class="screen">
+    <div class="result-card">
+      <div class="big-title">🎉 Отлично!</div>
+      <p>Ты прошёл тренировку 💖</p>
+      <div id="resultStats"></div>
+
+      <div class="result-buttons">
+        <button id="restartBtn">Ещё раз</button>
+        <button id="backToMenuBtn">В меню</button>
+      </div>
+
+      <div id="mistakesBoxWin"></div>
+      <div id="footer">Сделано с любовью by @lera_easy_math</div>
+    </div>
+  </div>
+
+  <div id="screenLose" class="screen">
+    <div class="result-card">
+      <div class="big-title">💛 Это опыт!</div>
+      <p>Ничего страшного, тут часто ошибаются именно на внимательности.</p>
+      <div id="resultStatsLose"></div>
+
+      <div class="result-buttons">
+        <button id="restartBtn2">Попробовать ещё</button>
+        <button id="backToMenuBtn2">В меню</button>
+      </div>
+
+      <div id="mistakesBoxLose"></div>
+      <div id="footer">Сделано с любовью by @lera_easy_math</div>
+    </div>
+  </div>
+
+</div>
+
+<div id="fireworks"></div>
+
+<script>
+const MAX_LIVES = 3;
+const TIME_PER_TASK = 25;
+
+const MODE_LABELS = {
+  natural: "Натуральные числа",
+  decimal: "Десятичные дроби",
+  fraction: "Обыкновенные дроби",
+  negative: "Отрицательные числа",
+  mixed: "Смешанно"
+};
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function randomChoice(arr) {
+  return arr[randomInt(0, arr.length - 1)];
+}
+
+function gcd(a, b) {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+
+function compareNumbers(a, b) {
+  if (a > b) return ">";
+  if (a < b) return "<";
+  return "=";
+}
+
+function compareFractions(n1, d1, n2, d2) {
+  const left = n1 * d2;
+  const right = n2 * d1;
+  if (left > right) return ">";
+  if (left < right) return "<";
+  return "=";
+}
+
+function fractionToString(n, d) {
+  return `${n}/${d}`;
+}
+
+function simplifyFraction(n, d) {
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+
+function formatDecimal(num) {
+  return String(num).replace(".", ",");
+}
+
+function uniqueTask(generator, maxAttempts = 25) {
+  let task = generator();
+  let attempts = 0;
+
+  while (task.left === task.right && attempts < maxAttempts) {
+    task = generator();
+    attempts++;
+  }
+
+  return task;
+}
+
+function renderMathValue(value) {
+  if (typeof value !== "string") return value;
+
+  if (value.includes("/")) {
+    const parts = value.split("/");
+    if (parts.length === 2) {
+      const numerator = parts[0];
+      const denominator = parts[1];
+
+      return `
+        <span class="pretty-fraction" aria-label="${value}">
+          <span class="top">${numerator}</span>
+          <span class="bar"></span>
+          <span class="bottom">${denominator}</span>
+        </span>
+      `;
+    }
+  }
+
+  return `<span>${value}</span>`;
+}
+
+/* NATURAL */
+function generateNaturalClose() {
+  const a = randomInt(10, 999);
+  const diff = randomInt(1, 9);
+  const b = Math.random() < 0.5 ? a + diff : a - diff;
+
+  return {
+    left: String(a),
+    right: String(Math.max(1, b)),
+    answer: compareNumbers(a, Math.max(1, b)),
+    typeLabel: "Близкие натуральные числа"
+  };
+}
+
+function generateNaturalSameStart() {
+  const prefix = String(randomInt(10, 999));
+  const end1 = String(randomInt(0, 9));
+  let end2 = String(randomInt(0, 9));
+
+  while (end1 === end2) end2 = String(randomInt(0, 9));
+
+  const a = Number(prefix + end1);
+  const b = Number(prefix + end2);
+
+  return {
+    left: String(a),
+    right: String(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Одинаковое начало числа"
+  };
+}
+
+function generateNaturalLarge() {
+  const patterns = [
+    () => {
+      const prefix = String(randomInt(1000, 9999));
+      const tail1 = String(randomInt(10, 99)).padStart(2, "0");
+      let tail2 = String(randomInt(10, 99)).padStart(2, "0");
+      while (tail1 === tail2) tail2 = String(randomInt(10, 99)).padStart(2, "0");
+
+      const a = Number(prefix + "000" + tail1);
+      const b = Number(prefix + "000" + tail2);
+      return { a, b };
+    },
+    () => {
+      const a = Number("1000000" + randomInt(10, 99));
+      const b = Number("1000000" + randomInt(10, 99));
+      return { a, b };
+    },
+    () => {
+      const a = randomInt(1000000, 9999999);
+      const b = randomInt(1000000, 9999999);
+      return { a, b };
+    }
+  ];
+
+  const chosen = randomChoice(patterns)();
+
+  return {
+    left: String(chosen.a),
+    right: String(chosen.b),
+    answer: compareNumbers(chosen.a, chosen.b),
+    typeLabel: "Большие натуральные числа"
+  };
+}
+
+function generateNaturalZeroTrap() {
+  const patterns = [
+    () => {
+      const a = Number(`100000${randomInt(1, 9)}`);
+      const b = Number(`100000${randomInt(10, 99)}`);
+      return { a, b };
+    },
+    () => {
+      const a = Number(`10000${randomInt(1, 9)}`);
+      const b = Number(`10000${randomInt(10, 99)}`);
+      return { a, b };
+    },
+    () => {
+      const a = Number(`1000${randomInt(1, 9)}0`);
+      const b = Number(`100${randomInt(1, 9)}00`);
+      return { a, b };
+    },
+    () => {
+      const a = Number(`12${"0".repeat(randomInt(2, 4))}${randomInt(1, 9)}`);
+      const b = Number(`12${"0".repeat(randomInt(3, 5))}${randomInt(1, 9)}`);
+      return { a, b };
+    },
+    () => {
+      const a = Number(`9${"0".repeat(randomInt(2, 4))}9`);
+      const b = Number(`9${"0".repeat(randomInt(1, 3))}9${"0".repeat(randomInt(1, 2))}`);
+      return { a, b };
+    },
+    () => {
+      const values = [1000005, 1000050, 1000500, 1005000];
+      const a = randomChoice(values);
+      let b = randomChoice(values);
+      while (a === b) b = randomChoice(values);
+      return { a, b };
+    }
+  ];
+
+  const chosen = randomChoice(patterns)();
+
+  return {
+    left: String(chosen.a),
+    right: String(chosen.b),
+    answer: compareNumbers(chosen.a, chosen.b),
+    typeLabel: "Ловушка с нулями"
+  };
+}
+
+function generateNaturalEqual() {
+  const a = randomChoice([
+    randomInt(1, 999),
+    randomInt(10000, 99999),
+    randomInt(1000000, 9999999)
+  ]);
+
+  return {
+    left: String(a),
+    right: String(a),
+    answer: "=",
+    typeLabel: "Равные натуральные числа"
+  };
+}
+
+function generateNaturalTask() {
+  return randomChoice([
+    () => uniqueTask(generateNaturalClose),
+    () => uniqueTask(generateNaturalSameStart),
+    () => uniqueTask(generateNaturalLarge),
+    () => uniqueTask(generateNaturalZeroTrap),
+    generateNaturalEqual
+  ])();
+}
+
+/* DECIMAL */
+function generateDecimalSimple() {
+  const a = Number((randomInt(1, 99) / 10).toFixed(1));
+  const b = Number((randomInt(1, 99) / 10).toFixed(1));
+
+  return {
+    left: formatDecimal(a),
+    right: formatDecimal(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Десятичные дроби"
+  };
+}
+
+function generateDecimalZerosEnd() {
+  const whole = randomInt(1, 9);
+  const tenth = randomInt(1, 9);
+  const a = Number(`${whole}.${tenth}`);
+
+  return {
+    left: formatDecimal(a),
+    right: `${whole},${tenth}0`,
+    answer: "=",
+    typeLabel: "Нули в конце дроби"
+  };
+}
+
+function generateDecimalTrapZero() {
+  const whole = randomInt(1, 9);
+  const a = Number(`${whole}.0${randomInt(1, 9)}`);
+  const b = Number(`${whole}.${randomInt(1, 9)}`);
+
+  return {
+    left: formatDecimal(a),
+    right: formatDecimal(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Ноль после запятой"
+  };
+}
+
+function generateDecimalByDigits() {
+  const whole = randomInt(1, 9);
+  const first = randomInt(1, 9);
+  let second = randomInt(1, 9);
+
+  while (second === first) second = randomInt(1, 9);
+
+  const a = Number(`${whole}.${first}${randomInt(0, 9)}`);
+  const b = Number(`${whole}.${second}`);
+
+  return {
+    left: formatDecimal(a),
+    right: formatDecimal(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Сравнение по разрядам"
+  };
+}
+
+function generateDecimalClassicTrap() {
+  const examples = [
+    { a: 3.09, b: 3.9 },
+    { a: 4.08, b: 4.8 },
+    { a: 2.105, b: 2.15 },
+    { a: 5.07, b: 5.7 },
+    { a: 6.099, b: 6.11 }
+  ];
+
+  const ex = randomChoice(examples);
+
+  return {
+    left: formatDecimal(ex.a),
+    right: formatDecimal(ex.b),
+    answer: compareNumbers(ex.a, ex.b),
+    typeLabel: "Ловушка с разрядами"
+  };
+}
+
+function generateDecimalTask() {
+  return randomChoice([
+    () => uniqueTask(generateDecimalSimple),
+    generateDecimalZerosEnd,
+    () => uniqueTask(generateDecimalTrapZero),
+    () => uniqueTask(generateDecimalByDigits),
+    generateDecimalClassicTrap
+  ])();
+}
+
+/* FRACTION */
+function generateFractionSameDenominator() {
+  const d = randomInt(3, 15);
+  const n1 = randomInt(1, d - 1);
+  const n2 = randomInt(1, d - 1);
+
+  return {
+    left: fractionToString(n1, d),
+    right: fractionToString(n2, d),
+    answer: compareFractions(n1, d, n2, d),
+    typeLabel: "Одинаковые знаменатели"
+  };
+}
+
+function generateFractionSameNumerator() {
+  const n = randomInt(1, 12);
+  let d1 = randomInt(n + 1, 18);
+  let d2 = randomInt(n + 1, 18);
+
+  while (d1 === d2) d2 = randomInt(n + 1, 18);
+
+  return {
+    left: fractionToString(n, d1),
+    right: fractionToString(n, d2),
+    answer: compareFractions(n, d1, n, d2),
+    typeLabel: "Одинаковые числители"
+  };
+}
+
+function generateEquivalentFractions() {
+  const n = randomInt(1, 8);
+  const d = randomInt(n + 1, 12);
+  const k = randomInt(2, 5);
+
+  const [sn, sd] = simplifyFraction(n, d);
+
+  return {
+    left: fractionToString(sn, sd),
+    right: fractionToString(sn * k, sd * k),
+    answer: "=",
+    typeLabel: "Равные дроби"
+  };
+}
+
+function generateFractionWithOne() {
+  const variants = [
+    { left: "1", right: fractionToString(randomInt(1, 9), randomInt(10, 14)) },
+    { left: fractionToString(randomInt(10, 14), randomInt(2, 9)), right: "1" }
+  ];
+
+  const chosen = randomChoice(variants);
+  const leftValue = chosen.left === "1" ? 1 : parseInt(chosen.left.split("/")[0], 10) / parseInt(chosen.left.split("/")[1], 10);
+  const rightValue = chosen.right === "1" ? 1 : parseInt(chosen.right.split("/")[0], 10) / parseInt(chosen.right.split("/")[1], 10);
+
+  return {
+    left: chosen.left,
+    right: chosen.right,
+    answer: compareNumbers(leftValue, rightValue),
+    typeLabel: "Сравнение с единицей"
+  };
+}
+
+function generateFractionImproper() {
+  const d1 = randomInt(2, 9);
+  const d2 = randomInt(2, 9);
+  const n1 = randomInt(d1 + 1, d1 * 2 + 3);
+  const n2 = randomInt(d2 + 1, d2 * 2 + 3);
+
+  return {
+    left: fractionToString(n1, d1),
+    right: fractionToString(n2, d2),
+    answer: compareFractions(n1, d1, n2, d2),
+    typeLabel: "Неправильные дроби"
+  };
+}
+
+function generateFractionTask() {
+  return randomChoice([
+    () => uniqueTask(generateFractionSameDenominator),
+    () => uniqueTask(generateFractionSameNumerator),
+    generateEquivalentFractions,
+    generateFractionWithOne,
+    () => uniqueTask(generateFractionImproper)
+  ])();
+}
+
+/* NEGATIVE */
+function generateNegativeIntegers() {
+  const a = -randomInt(1, 25);
+  const b = -randomInt(1, 25);
+
+  return {
+    left: String(a),
+    right: String(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Отрицательные числа"
+  };
+}
+
+function generateNegativeWithZero() {
+  const a = randomChoice([0, -randomInt(1, 20)]);
+  const b = a === 0 ? -randomInt(1, 20) : 0;
+
+  return {
+    left: String(a),
+    right: String(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Отрицательное число и ноль"
+  };
+}
+
+function generateDifferentSigns() {
+  const a = randomChoice([-randomInt(1, 20), randomInt(1, 20)]);
+  const b = a < 0 ? randomInt(0, 20) : -randomInt(1, 20);
+
+  return {
+    left: String(a),
+    right: String(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Разные знаки"
+  };
+}
+
+function generateNegativeDecimal() {
+  const a = -Number((randomInt(1, 99) / 10).toFixed(1));
+  const b = -Number((randomInt(1, 99) / 10).toFixed(1));
+
+  return {
+    left: formatDecimal(a),
+    right: formatDecimal(b),
+    answer: compareNumbers(a, b),
+    typeLabel: "Отрицательные десятичные дроби"
+  };
+}
+
+function generateNegativeDecimalTrap() {
+  const examples = [
+    { a: -0.4, b: -0.8 },
+    { a: -3.09, b: -3.9 },
+    { a: -2.5, b: -2.50 },
+    { a: -4.08, b: -4.8 },
+    { a: -1.07, b: -1.7 }
+  ];
+
+  const ex = randomChoice(examples);
+
+  return {
+    left: formatDecimal(ex.a),
+    right: formatDecimal(ex.b),
+    answer: compareNumbers(ex.a, ex.b),
+    typeLabel: "Подвох с отрицательными дробями"
+  };
+}
+
+function generateNegativeTask() {
+  return randomChoice([
+    () => uniqueTask(generateNegativeIntegers),
+    generateNegativeWithZero,
+    generateDifferentSigns,
+    () => uniqueTask(generateNegativeDecimal),
+    generateNegativeDecimalTrap
+  ])();
+}
+
+/* SETS */
+function buildTaskSet(mode) {
+  if (mode === "natural") {
+    return shuffle(Array.from({ length: 10 }, () => generateNaturalTask()));
+  }
+
+  if (mode === "decimal") {
+    return shuffle(Array.from({ length: 10 }, () => generateDecimalTask()));
+  }
+
+  if (mode === "fraction") {
+    return shuffle(Array.from({ length: 10 }, () => generateFractionTask()));
+  }
+
+  if (mode === "negative") {
+    return shuffle(Array.from({ length: 10 }, () => generateNegativeTask()));
+  }
+
+  return shuffle([
+    generateNaturalTask(),
+    generateNaturalTask(),
+    generateNaturalTask(),
+    generateDecimalTask(),
+    generateDecimalTask(),
+    generateDecimalTask(),
+    generateFractionTask(),
+    generateFractionTask(),
+    generateFractionTask(),
+    generateNegativeTask(),
+    generateNegativeTask(),
+    generateNegativeTask()
+  ]);
+}
+
+const screens = {
+  start: document.getElementById("screenStart"),
+  game: document.getElementById("screenGame"),
+  win: document.getElementById("screenWin"),
+  lose: document.getElementById("screenLose")
+};
+
+const startBtn = document.getElementById("startBtn");
+const modeCards = document.querySelectorAll(".mode-card");
+const livesEl = document.getElementById("lives");
+const progressRow = document.getElementById("progressRow");
+const timerText = document.getElementById("timerText");
+const timerCircleEl = document.querySelector("#timerCircle circle");
+const timerCircle = document.getElementById("timerCircle");
+const problemEl = document.getElementById("problem");
+const messageEl = document.getElementById("message");
+const card = document.getElementById("problemCard");
+const taskTypeEl = document.getElementById("taskType");
+const fireworksEl = document.getElementById("fireworks");
+const resultStatsEl = document.getElementById("resultStats");
+const resultStatsLoseEl = document.getElementById("resultStatsLose");
+const signButtons = document.querySelectorAll(".signBtn");
+const mistakesBoxWin = document.getElementById("mistakesBoxWin");
+const mistakesBoxLose = document.getElementById("mistakesBoxLose");
+
+let selectedMode = null;
+let tasks = [];
+let index = 0;
+let lives = MAX_LIVES;
+let timer = TIME_PER_TASK;
+let interval = null;
+let correctAnswers = 0;
+let wrongAnswers = 0;
+let mistakes = [];
+
+function show(screen) {
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screen.classList.add("active");
+}
+
+function updateLives() {
+  livesEl.textContent = "❤️".repeat(lives);
+}
+
+function renderProgress() {
+  progressRow.innerHTML = "";
+  for (let i = 0; i < tasks.length; i++) {
+    const dot = document.createElement("div");
+    dot.classList.add("progress-dot");
+    if (i < index) dot.classList.add("active");
+    progressRow.appendChild(dot);
+  }
+}
+
+function updateTimer() {
+  const r = 38;
+  const c = 2 * Math.PI * r;
+
+  timerText.textContent = timer;
+  timerCircleEl.style.strokeDasharray = c;
+  timerCircleEl.style.strokeDashoffset = c * (1 - timer / TIME_PER_TASK);
+
+  if (timer <= 7) {
+    timerCircleEl.style.stroke = "#ff4a4a";
+    timerCircle.classList.add("pulse");
+  } else {
+    timerCircleEl.style.stroke = "var(--mint)";
+    timerCircle.classList.remove("pulse");
+  }
+}
+
+function clearSelection() {
+  signButtons.forEach(btn => btn.classList.remove("selected"));
+}
+
+function showError(msg) {
+  messageEl.textContent = msg;
+  messageEl.classList.add("error");
+  card.classList.add("error");
+
+  const dots = document.querySelectorAll(".progress-dot");
+  if (dots[index]) dots[index].classList.add("error");
+
+  setTimeout(() => {
+    card.classList.remove("error");
+    messageEl.classList.remove("error");
+  }, 700);
+}
+
+function showSuccess(msg) {
+  messageEl.textContent = msg;
+  messageEl.classList.remove("error");
+}
+
+function setResultStats(targetEl) {
+  targetEl.innerHTML = `
+    <b>Режим:</b> ${MODE_LABELS[selectedMode]}<br>
+    <b>Правильных ответов:</b> ${correctAnswers}<br>
+    <b>Ошибок:</b> ${wrongAnswers}<br>
+    <b>Пройдено заданий:</b> ${index} из ${tasks.length}
+  `;
+}
+
+function renderMistakeExpression(task) {
+  return `
+    <span class="math-inline">
+      ${renderMathValue(task.left)}
+      <span>?</span>
+      ${renderMathValue(task.right)}
+    </span>
+  `;
+}
+
+function renderMistakes(targetEl) {
+  if (!mistakes.length) {
+    targetEl.innerHTML = "";
+    return;
+  }
+
+  targetEl.innerHTML = `
+    <div class="mistakes-box">
+      <div class="mistakes-title">Задания с ошибками для отработки</div>
+      <div class="mistakes-list">
+        ${mistakes.map((item, i) => `
+          <div class="mistake-item">
+            <div class="mistake-top">${i + 1}. ${renderMistakeExpression(item.task)}</div>
+            <div class="mistake-meta">
+              <b>Правильный знак:</b> ${item.task.answer}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function saveMistake(task, reason) {
+  mistakes.push({
+    task: { ...task },
+    reason
+  });
+}
+
+function backToMenu() {
+  clearInterval(interval);
+  index = 0;
+  lives = MAX_LIVES;
+  timer = TIME_PER_TASK;
+  correctAnswers = 0;
+  wrongAnswers = 0;
+  mistakes = [];
+  messageEl.textContent = "";
+  clearSelection();
+  mistakesBoxWin.innerHTML = "";
+  mistakesBoxLose.innerHTML = "";
+  show(screens.start);
+}
+
+function startGame() {
+  tasks = buildTaskSet(selectedMode);
+  index = 0;
+  lives = MAX_LIVES;
+  timer = TIME_PER_TASK;
+  correctAnswers = 0;
+  wrongAnswers = 0;
+  mistakes = [];
+  messageEl.textContent = "";
+  clearSelection();
+  mistakesBoxWin.innerHTML = "";
+  mistakesBoxLose.innerHTML = "";
+  updateLives();
+  show(screens.game);
+  startTask();
+}
+
+function startTask() {
+  if (index >= tasks.length) {
+    win();
+    return;
+  }
+
+  renderProgress();
+  clearSelection();
+  messageEl.textContent = "";
+  messageEl.classList.remove("error");
+  card.classList.remove("error");
+
+  const task = tasks[index];
+  taskTypeEl.textContent = `${MODE_LABELS[selectedMode]} • ${index + 1}/${tasks.length} • ${task.typeLabel}`;
+  problemEl.innerHTML = `
+    <span class="math-inline">
+      ${renderMathValue(task.left)}
+      <span>?</span>
+      ${renderMathValue(task.right)}
+    </span>
+  `;
+
+  clearInterval(interval);
+  timer = TIME_PER_TASK;
+  updateTimer();
+
+  interval = setInterval(() => {
+    timer--;
+    updateTimer();
+
+    if (timer <= 0) {
+      clearInterval(interval);
+      wrongAnswers++;
+      saveMistake(tasks[index], "Время вышло");
+      showError(`Время вышло! Правильно: ${tasks[index].answer}`);
+      setTimeout(() => loseLife(), 850);
+    }
+  }, 1000);
+}
+
+function handleAnswer(sign) {
+  if (!tasks[index]) return;
+
+  signButtons.forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.sign === sign);
+  });
+
+  const correct = tasks[index].answer;
+
+  if (sign === correct) {
+    clearInterval(interval);
+    correctAnswers++;
+    showSuccess("Верно! 💖");
+    index++;
+    setTimeout(startTask, 380);
+  } else {
+    clearInterval(interval);
+    wrongAnswers++;
+    saveMistake(tasks[index], "Неверный ответ");
+    showError(`Неверно! Правильно: ${correct}`);
+    setTimeout(() => loseLife(), 850);
+  }
+}
+
+function loseLife() {
+  lives--;
+  updateLives();
+
+  if (lives <= 0) {
+    lose();
+    return;
+  }
+
+  index++;
+  startTask();
+}
+
+function win() {
+  clearInterval(interval);
+  setResultStats(resultStatsEl);
+  renderMistakes(mistakesBoxWin);
+  launchFireworks();
+  show(screens.win);
+}
+
+function lose() {
+  clearInterval(interval);
+  setResultStats(resultStatsLoseEl);
+  renderMistakes(mistakesBoxLose);
+  show(screens.lose);
+}
+
+function launchFireworks() {
+  fireworksEl.innerHTML = "";
+  const colors = ["var(--pink)", "var(--mint)", "var(--orange)"];
+
+  for (let i = 0; i < 45; i++) {
+    const particle = document.createElement("div");
+    const size = Math.random() * 12 + 6;
+
+    particle.style.position = "absolute";
+    particle.style.width = size + "px";
+    particle.style.height = size + "px";
+    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+    particle.style.borderRadius = "50%";
+    particle.style.left = Math.random() * 100 + "%";
+    particle.style.top = (Math.random() * 40 + 30) + "%";
+    particle.style.animation = "boom 1s ease-out forwards";
+
+    fireworksEl.appendChild(particle);
+  }
+}
+
+modeCards.forEach(card => {
+  card.addEventListener("click", () => {
+    modeCards.forEach(item => item.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedMode = card.dataset.mode;
+    startBtn.disabled = false;
+  });
+});
+
+startBtn.addEventListener("click", startGame);
+document.getElementById("restartBtn").addEventListener("click", startGame);
+document.getElementById("restartBtn2").addEventListener("click", startGame);
+document.getElementById("backToMenuBtn").addEventListener("click", backToMenu);
+document.getElementById("backToMenuBtn2").addEventListener("click", backToMenu);
+
+signButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    handleAnswer(btn.dataset.sign);
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!screens.game.classList.contains("active")) return;
+
+  if (e.key === "<" || e.key === ",") handleAnswer("<");
+  if (e.key === "=") handleAnswer("=");
+  if (e.key === ">" || e.key === ".") handleAnswer(">");
+
+  if (e.key === "ArrowLeft") handleAnswer("<");
+  if (e.key === "ArrowUp") handleAnswer("=");
+  if (e.key === "ArrowRight") handleAnswer(">");
+});
+</script>
+
+</body>
+</html>
